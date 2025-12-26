@@ -1,0 +1,66 @@
+# Stage 2: Auto-regressive Restoration Configuration
+
+# Data settings
+data:
+  image_size: 256
+  token_size: 32  # 256/8 = 32 tokens per dimension
+  num_workers: 4
+
+# VQ-VAE
+vqvae:
+  model:
+    in_channels: 1
+    hidden_channels: 128
+    num_residual_layers: 2
+    residual_channels: 64
+    downsample_factor: 8  # 256 -> 32
+  codebook:
+    num_embeddings: 512  # K
+    embedding_dim: 256    # D
+    commitment_cost: 0.25
+    ema_decay: 0.99
+  training:
+    batch_size: 32
+    epochs: 100
+    lr: 1e-4
+    weight_decay: 1e-5
+    scheduler: cosine
+    warmup_epochs: 5
+  loss:
+    reconstruction_weight: 1.0
+    perceptual_weight: 0.1
+    vq_weight: 1.0
+
+# Masked Transformer
+transformer:
+  model:
+    vocab_size: 513  # codebook_size + 1 for [MASK]
+    embed_dim: 512
+    num_heads: 8
+    num_layers: 6
+    mlp_ratio: 4.0
+    dropout: 0.1
+    max_seq_len: 1024  # 32 * 32
+  training:
+    batch_size: 16
+    epochs: 50
+    lr: 1e-4
+    weight_decay: 0.01
+    scheduler: cosine
+    warmup_epochs: 5
+  masking:
+    train_mask_ratio: 0.25  # random masking during training
+    min_mask_ratio: 0.15
+    max_mask_ratio: 0.40
+
+# Restoration
+restoration:
+  quality_threshold: 0.5  # Q < threshold -> mask
+  harmonization:
+    blend_mode: poisson  # or alpha_blend
+    blend_radius: 3
+
+# Checkpoints
+checkpoint:
+  save_dir: checkpoints/stage2
+  save_every: 10

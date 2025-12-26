@@ -1,0 +1,45 @@
+# Matching Configuration
+
+# Minutiae Extraction
+minutiae:
+  method: crossing_number  # or deep_learning
+  # Crossing number parameters
+  crossing_number:
+    block_size: 16
+    ridge_threshold: 0.5
+    min_minutiae_distance: 10
+  # Deep learning parameters (if method == deep_learning)
+  deep_learning:
+    model_path: checkpoints/minutiae_net.pth
+    confidence_threshold: 0.5
+
+# MCC (Minutiae Cylinder Code) Parameters
+mcc:
+  cylinder:
+    radius: 70  # pixels
+    height: 2 * pi  # radians
+    num_sections_radial: 5
+    num_sections_angular: 16
+    num_sections_height: 6
+  gaussian_std: 10.0
+
+# Weighted Matching
+matching:
+  restoration_weight: 0.6  # lambda for restored minutiae
+  similarity_threshold: 0.3
+  # Local Similarity Sort (LSS) parameters
+  lss:
+    num_neighbors: 5
+    relaxation: 0.2
+
+# Evaluation
+evaluation:
+  protocols:
+    - FVC2000
+    - FVC2002
+    - FVC2004
+  metrics:
+    - EER
+    - FMR100    # FMR at FNMR=1%
+    - FMR1000   # FMR at FNMR=0.1%
+    - ZeroFMR   # FNMR at FMR=0
